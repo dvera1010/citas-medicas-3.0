@@ -19,6 +19,7 @@ Aplicacion web para gestionar citas medicas con dos perfiles: **Paciente** y
 - Vistas: JSP dentro de `src/main/webapp/WEB-INF/jsp`
 - Despliegue objetivo: Railway u otro hosting compatible con variables de entorno
 - Empaquetado: WAR ejecutable con Spring Boot
+- Version 3: cadena de conexion portable para mover el backend entre proveedores
 
 ---
 
@@ -40,7 +41,46 @@ La configuracion esta en:
 src/main/resources/application.properties
 ```
 
-Por defecto intenta conectarse a MySQL local:
+### Version 3: cadena de conexion portable
+
+La aplicacion soporta una configuracion generica para que el backend pueda ser
+movido a otro proveedor o a otro propietario sin modificar el codigo fuente.
+
+Variables recomendadas para cualquier empresa/proveedor:
+
+```text
+DB_URL
+DB_USER
+DB_PASSWORD
+```
+
+Ejemplo:
+
+```text
+DB_URL=jdbc:mysql://servidor-empresa.com:3306/clinica_citas?useSSL=true&serverTimezone=America/Lima
+DB_USER=usuario_empresa
+DB_PASSWORD=password_seguro
+```
+
+Si estas variables existen, tienen prioridad sobre cualquier otra configuracion.
+
+### Compatibilidad con Railway
+
+Si no se definen `DB_URL`, `DB_USER` y `DB_PASSWORD`, la aplicacion usa las
+variables que Railway suele entregar para MySQL:
+
+```text
+MYSQLHOST
+MYSQLPORT
+MYSQLDATABASE
+MYSQLUSER
+MYSQLPASSWORD
+```
+
+### Ejecucion local
+
+Si no se define ninguna variable, intenta conectarse a MySQL local con estos
+valores por defecto:
 
 ```properties
 MYSQLHOST=localhost
@@ -53,11 +93,12 @@ MYSQLPASSWORD=
 La URL real se arma asi:
 
 ```properties
-spring.datasource.url=jdbc:mysql://${MYSQLHOST:localhost}:${MYSQLPORT:3306}/${MYSQLDATABASE:clinica_citas}?useSSL=false&serverTimezone=America/Lima&allowPublicKeyRetrieval=true
+spring.datasource.url=${DB_URL:jdbc:mysql://${MYSQLHOST:localhost}:${MYSQLPORT:3306}/${MYSQLDATABASE:clinica_citas}?useSSL=false&serverTimezone=America/Lima&allowPublicKeyRetrieval=true}
+spring.datasource.username=${DB_USER:${MYSQLUSER:root}}
+spring.datasource.password=${DB_PASSWORD:${MYSQLPASSWORD:}}
 ```
 
-Para Railway, esas variables normalmente las inyecta el plugin/servicio de
-MySQL. Tambien se puede controlar:
+Tambien se puede controlar:
 
 ```properties
 DDL_AUTO=update
@@ -259,7 +300,16 @@ src/main/webapp/WEB-INF/jsp/
 
 El proyecto esta preparado para usar variables de entorno.
 
-Variables esperadas:
+Variables genericas recomendadas si se desea que el proyecto no dependa del
+nombre de variables de Railway:
+
+```text
+DB_URL
+DB_USER
+DB_PASSWORD
+```
+
+Variables de Railway tambien soportadas:
 
 ```text
 PORT
@@ -270,6 +320,14 @@ MYSQLUSER
 MYSQLPASSWORD
 DDL_AUTO
 SHOW_SQL
+```
+
+Prioridad de conexion:
+
+```text
+1. DB_URL, DB_USER, DB_PASSWORD
+2. MYSQLHOST, MYSQLPORT, MYSQLDATABASE, MYSQLUSER, MYSQLPASSWORD
+3. localhost:3306 / clinica_citas / root / password vacio
 ```
 
 El `Dockerfile` compila el WAR y lo ejecuta con Java:
@@ -283,7 +341,7 @@ Pasos generales:
 1. Crear proyecto en Railway.
 2. Agregar servicio MySQL.
 3. Conectar el repositorio.
-4. Verificar que Railway exponga las variables `MYSQL...`.
+4. Verificar que Railway exponga las variables `MYSQL...` o definir manualmente `DB_URL`, `DB_USER` y `DB_PASSWORD`.
 5. Desplegar.
 6. Entrar a la URL publica y abrir `/signin`.
 
