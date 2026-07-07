@@ -70,6 +70,7 @@ Si no se definen `DB_URL`, `DB_USER` y `DB_PASSWORD`, la aplicacion usa las
 variables que Railway suele entregar para MySQL:
 
 ```text
+MYSQL_URL
 MYSQLHOST
 MYSQLPORT
 MYSQLDATABASE
@@ -93,7 +94,7 @@ MYSQLPASSWORD=
 La URL real se arma asi:
 
 ```properties
-spring.datasource.url=${DB_URL:jdbc:mysql://${MYSQLHOST:localhost}:${MYSQLPORT:3306}/${MYSQLDATABASE:clinica_citas}?useSSL=false&serverTimezone=America/Lima&allowPublicKeyRetrieval=true}
+spring.datasource.url=${DB_URL:${MYSQL_URL:jdbc:mysql://${MYSQLHOST:localhost}:${MYSQLPORT:3306}/${MYSQLDATABASE:clinica_citas}?useSSL=false&serverTimezone=America/Lima&allowPublicKeyRetrieval=true}}
 spring.datasource.username=${DB_USER:${MYSQLUSER:root}}
 spring.datasource.password=${DB_PASSWORD:${MYSQLPASSWORD:}}
 ```
@@ -313,6 +314,7 @@ Variables de Railway tambien soportadas:
 
 ```text
 PORT
+MYSQL_URL
 MYSQLHOST
 MYSQLPORT
 MYSQLDATABASE
@@ -326,8 +328,9 @@ Prioridad de conexion:
 
 ```text
 1. DB_URL, DB_USER, DB_PASSWORD
-2. MYSQLHOST, MYSQLPORT, MYSQLDATABASE, MYSQLUSER, MYSQLPASSWORD
-3. localhost:3306 / clinica_citas / root / password vacio
+2. MYSQL_URL
+3. MYSQLHOST, MYSQLPORT, MYSQLDATABASE, MYSQLUSER, MYSQLPASSWORD
+4. localhost:3306 / clinica_citas / root / password vacio
 ```
 
 El `Dockerfile` compila el WAR y lo ejecuta con Java:
